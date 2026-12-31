@@ -16,6 +16,9 @@ public:
 
     Node* root() const noexcept { return root_.get(); }
 
+    InorderIterator begin() const { return InorderIterator{root_.get()}; }
+    std::default_sentinel_t end() const { return {}; }
+
 private:
     static std::unique_ptr<Node> build(const std::vector<int>& v, int lo, int hi) {
         if (lo >= hi) return nullptr;
