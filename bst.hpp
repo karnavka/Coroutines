@@ -9,6 +9,27 @@ struct Node {
     explicit Node(int key) : key_{key} {}
 };
 
+class InorderIterator {
+public:
+   explicit InorderIterator(Node* root) { push_left(root); }
+    int operator*() const { return stack_.back()->key_; }                
+    InorderIterator& operator++() {
+    Node* n = stack_.back();       
+    stack_.pop_back();
+    push_left(n->right_.get());   
+    return *this;
+}              
+   bool operator==(std::default_sentinel_t) const { return stack_.empty(); }
+private:
+    std::vector<Node*> stack_;
+    void push_left(Node* n) {
+    while (n) {
+        stack_.push_back(n);
+        n = n->left_.get();
+    }
+}
+};
+
 class Bst {
 public:
     explicit Bst(const std::vector<int>& sorted)
@@ -30,4 +51,5 @@ private:
     }
 
     std::unique_ptr<Node> root_;
+
 };
