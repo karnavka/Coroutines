@@ -1,0 +1,30 @@
+#pragma once
+#include <memory>
+#include <vector>
+
+struct Node {
+    int key_;
+    std::unique_ptr<Node> left_;
+    std::unique_ptr<Node> right_;
+    explicit Node(int key) : key_{key} {}
+};
+
+class Bst {
+public:
+    explicit Bst(const std::vector<int>& sorted)
+        : root_{build(sorted, 0, static_cast<int>(sorted.size()))} {}
+
+    Node* root() const noexcept { return root_.get(); }
+
+private:
+    static std::unique_ptr<Node> build(const std::vector<int>& v, int lo, int hi) {
+        if (lo >= hi) return nullptr;
+        int mid = lo + (hi - lo) / 2;
+        auto node = std::make_unique<Node>(v[mid]);
+        node->left_  = build(v, lo, mid);
+        node->right_ = build(v, mid + 1, hi);
+        return node;
+    }
+
+    std::unique_ptr<Node> root_;
+};
