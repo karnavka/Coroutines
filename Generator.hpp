@@ -1,4 +1,5 @@
 #include <coroutine>
+#include <iterator>
 #include <exception>
 #include <utility>
 
@@ -6,7 +7,7 @@ template <typename T>
 struct Generator {
 
 struct promise_type {
-T value_; 
+T value_{}; 
 
 void unhandled_exception() noexcept { std::terminate(); }
  Generator get_return_object() { return Generator{*this}; } 
@@ -35,5 +36,36 @@ void unhandled_exception() noexcept { std::terminate(); }
  }
 Generator(const Generator&) = delete;
 Generator& operator=(const Generator&) = delete;
+
+Generator& operator=(Generator&& rhs) noexcept {
+    if (this != &rhs) {                            
+        if (handle_) handle_.destroy();              
+        handle_ = std::exchange(rhs.handle_, nullptr); 
+    }
+    return *this;                                  
+}
+
+struct iterator {
+ std::coroutine_handle <promise_type> handle_; 
+
+ explicit iterator(std::coroutine_handle <promise_type> h) noexcept : handle_{h} {} 
+
+ iterator& operator++() noexcept
+ {
+ handle_.resume();
+ return *this;
+}
+
+const T& operator*() const noexcept { return handle_.promise().value_; }
+ bool operator==(std::default_sentinel_t) const noexcept { return !handle_ || handle_.done(); }
+};
+
+ iterator begin() noexcept
+ {
+ if(handle_) { handle_.resume(); }
+ return iterator{handle_};
+}
+
+ std::default_sentinel_t end() const noexcept { return {}; }
 
 };
